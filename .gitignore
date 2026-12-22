@@ -1,0 +1,5 @@
+my-budget.json
+*backup*.json
+*.csv
+*.zip
+node_modules/

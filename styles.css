@@ -1,0 +1,43 @@
+:root { --bg:#f5f5f2; --card:#fff; --text:#1b1e1c; --muted:#646b66; --line:#e2e3de; --accent:#1f6f50; --on-accent:#fff; --over:#b3361f; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg:#111312; --card:#1c1f1d; --text:#eef0ed; --muted:#9ca39e; --line:#2e322f; --accent:#6fcf9f; --on-accent:#0b1a13; --over:#ff8a73; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font: 17px/1.4 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust:100%; }
+main { max-width:520px; margin:0 auto; padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 96px); }
+h1 { font-size:26px; margin:4px 0 16px; } h2 { font-size:20px; margin:28px 0 10px; }
+p { margin:8px 0; } .muted, small { color:var(--muted); } .small { font-size:14px; }
+.label { color:var(--muted); font-size:15px; margin:12px 0 4px; }
+.hero { text-align:center; padding:8px 0 12px; }
+.big { font-size:64px; font-weight:700; margin:0; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+.over .big, li.over .small, li.row.over { color:var(--over); }
+button, .button, input, select { font:inherit; color:inherit; }
+button, .button { display:block; width:100%; min-height:48px; padding:12px; margin:8px 0; border:1px solid var(--line); border-radius:12px; background:var(--card); text-align:center; cursor:pointer; }
+button:disabled { opacity:.3; }
+.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+.add { font-size:22px; min-height:60px; }
+.danger { color:var(--over); }
+.link { border:0; background:none; color:var(--accent); font-size:15px; min-height:36px; padding:4px; }
+input, select { display:block; width:100%; min-height:48px; padding:10px 12px; margin:8px 0; border:1px solid var(--line); border-radius:12px; background:var(--card); -webkit-appearance:none; appearance:none; }
+input[type=date] { text-align:left; }
+label { display:block; color:var(--muted); font-size:15px; }
+label select, label input { color:var(--text); font-size:17px; margin-top:4px; }
+label.button { color:var(--text); font-size:17px; } label.button.primary { color:var(--on-accent); }
+.amount { font-size:44px; font-weight:700; text-align:center; }
+.segment { display:flex; gap:8px; } .segment button.active, .chips button.active { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; } .chips button { width:auto; margin:0; min-height:44px; padding:8px 14px; }
+.hint { color:var(--muted); font-size:14px; }
+ul { list-style:none; margin:0; padding:0; }
+.cards li, .list { background:var(--card); border:1px solid var(--line); border-radius:14px; }
+.cards li { padding:12px 14px; margin-bottom:8px; }
+.cards li.over { border-color:var(--over); }
+.list { padding:4px 14px; } .list li { padding:11px 0; border-bottom:1px solid var(--line); } .list li:last-child { border:0; }
+.row { display:flex; justify-content:space-between; gap:12px; font-variant-numeric:tabular-nums; }
+.bar { height:8px; border-radius:4px; background:var(--line); margin:8px 0 6px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--accent); } li.over .bar i { background:var(--over); }
+.breakdown { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:14px; color:var(--muted); margin-top:6px; }
+.entry { display:flex; justify-content:space-between; align-items:center; gap:12px; border:0; background:none; padding:0; margin:0; min-height:44px; text-align:left; }
+.entry small { display:block; font-size:14px; }
+details summary { color:var(--accent); padding:12px 2px; }
+.monthnav { display:flex; align-items:center; gap:8px; } .monthnav h1 { flex:1; text-align:center; margin:0; font-size:22px; } .monthnav button { width:48px; font-size:26px; padding:0; }
+nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--card); border-top:1px solid var(--line); padding:0 4px env(safe-area-inset-bottom); }
+nav[hidden] { display:none; }
+nav button { border:0; background:none; margin:0; min-height:56px; font-size:14px; color:var(--muted); }
+nav button.active { color:var(--accent); font-weight:700; }

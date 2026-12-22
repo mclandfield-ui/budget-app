@@ -1,0 +1,112 @@
+// All the money maths lives here. Amounts are whole cents.
+
+export const cents = (dollars) => Math.round(Number(dollars) * 100);
+
+export function parseAmount(text) {
+  const clean = String(text).replace(/[$,\s]/g, '');
+  if (!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(clean)) return null;
+  return cents(clean);
+}
+
+export function money(c) {
+  const sign = c < 0 ? '-' : '';
+  const abs = Math.abs(c);
+  const whole = Math.floor(abs / 100).toLocaleString('en-US');
+  return `${sign}$${whole}.${String(abs % 100).padStart(2, '0')}`;
+}
+
+// Dates are 'YYYY-MM-DD' text, months are 'YYYY-MM'.
+const toDate = (s) => new Date(s + 'T00:00:00Z');
+const iso = (d) => d.toISOString().slice(0, 10);
+export const addDays = (s, n) => { const d = toDate(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+export const weekStart = (s) => addDays(s, -toDate(s).getUTCDay()); // Sunday
+export const addMonths = (m, n) => { const d = toDate(m + '-01'); d.setUTCMonth(d.getUTCMonth() + n); return iso(d).slice(0, 7); };
+export function todayISO(now = new Date()) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+// The amount in force on a date (0 if none).
+export function amountOn(amounts, date) {
+  const hit = amounts.filter((a) => (!a.from || a.from <= date) && (!a.to || date <= a.to)).pop();
+  return hit ? cents(hit.amount) : 0;
+}
+
+export function monthlyAmount(line, month) {
+  const value = amountOn(line.amounts, month + '-01');
+  return line.weekly ? Math.round((value * 52) / 12) : value;
+}
+
+export function paydaysIn(paycheck, month) {
+  const days = [];
+  for (let d = paycheck.firstPayday; d.slice(0, 7) <= month; d = addDays(d, paycheck.everyDays)) {
+    if (d.slice(0, 7) === month) days.push(d);
+  }
+  return days;
+}
+
+const sum = (list) => list.reduce((t, x) => t + x, 0);
+
+export function monthPlan(budget, month) {
+  const first = month + '-01';
+  const rows = (lines) => lines.map((l) => ({ name: l.name, amount: monthlyAmount(l, month) })).filter((r) => r.amount);
+  const pay = amountOn(budget.paycheck.amounts, first);
+  const paydays = paydaysIn(budget.paycheck, month);
+  const takeHome = pay * budget.paycheck.budgetedPerMonth;
+  const jointTotal = sum(budget.joint.lines.map((l) => monthlyAmount(l, month)));
+  const jointShare = Math.round((jointTotal * budget.joint.myPercent) / 100);
+  const loans = sum(rows(budget.loans).map((r) => r.amount));
+  const spendingRows = rows(budget.spending);
+  const spending = sum(spendingRows.map((r) => r.amount));
+  const savings = sum(rows(budget.savings).map((r) => r.amount));
+  const left = takeHome - jointShare - loans - spending - savings;
+
+  const extras = budget.extraIncome
+    .map((e) => ({ name: e.name, amount: amountOn(e.amounts, first) }))
+    .filter((e) => e.amount);
+  const extraChecks = Math.max(0, paydays.length - budget.paycheck.budgetedPerMonth);
+  if (extraChecks) extras.push({ name: 'Third paycheck', amount: extraChecks * pay });
+
+  return { month, takeHome, jointTotal, jointShare, loans, spendingRows, spending, savings, left, extras, extraTotal: sum(extras.map((e) => e.amount)), paydays };
+}
+
+// Money that counts as my own spending: joint purchases and card payments never do.
+export const isPersonalSpend = (p) => p.type !== 'payment' && !p.joint;
+
+export function lineFor(budget, purchase) {
+  if (purchase.account === budget.venmo.account) return budget.venmo.line;
+  return budget.categories.find((c) => c.name === purchase.category)?.line ?? 'other';
+}
+
+// Spending against budget for one month, over-budget first.
+export function categoryStatus(budget, purchases, month, today) {
+  const lines = [...budget.spending, ...budget.loans];
+  const mine = purchases.filter((p) => isPersonalSpend(p) && p.date.slice(0, 7) === month && p.date <= today);
+  const rows = lines.map((line) => {
+    const budgeted = monthlyAmount(line, month);
+    const own = mine.filter((p) => lineFor(budget, p) === line.id);
+    const due = line.autoDay ? `${month}-${String(line.autoDay).padStart(2, '0')}` : null;
+    const auto = due && due <= today ? budgeted : 0;
+    const spent = auto + sum(own.map((p) => p.cents));
+    const byCategory = {};
+    for (const p of own) byCategory[p.category] = (byCategory[p.category] ?? 0) + p.cents;
+    return { id: line.id, name: line.name, budgeted, spent, auto, autoDay: line.autoDay, over: Math.max(0, spent - budgeted), byCategory };
+  }).filter((r) => r.budgeted || r.spent);
+  const fill = (r) => (r.budgeted ? r.spent / r.budgeted : Infinity);
+  // Over budget first, then what you control; bills that count themselves go last.
+  return rows.sort((a, b) => b.over - a.over || !!a.autoDay - !!b.autoDay || fill(b) - fill(a));
+}
+
+// The Venmo card carries leftovers over: starting balance, plus a load each Sunday, minus spending.
+export function venmoStatus(budget, state, today) {
+  const { startDate, startCents } = state.venmo;
+  const line = budget.spending.find((l) => l.id === budget.venmo.line);
+  let loaded = 0;
+  for (let s = addDays(weekStart(startDate), 7); s <= today; s = addDays(s, 7)) loaded += amountOn(line.amounts, s);
+  const onCard = state.purchases.filter(
+    (p) => p.type !== 'payment' && p.account === budget.venmo.account && p.date >= startDate && p.date <= today);
+  const fixes = sum(state.adjustments.filter((a) => a.date <= today).map((a) => a.cents));
+  const sunday = weekStart(today);
+  const spentThisWeek = sum(onCard.filter((p) => p.date >= sunday).map((p) => p.cents));
+  const weekly = amountOn(line.amounts, today);
+  return { left: startCents + loaded + fixes - sum(onCard.map((p) => p.cents)), spentThisWeek, weekly, nextLoad: addDays(sunday, 7) };
+}

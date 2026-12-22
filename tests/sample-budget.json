@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "budgetStart": "2027-01",
+  "paycheck": {
+    "amounts": [
+      {
+        "amount": 2000
+      }
+    ],
+    "firstPayday": "2027-01-07",
+    "everyDays": 14,
+    "budgetedPerMonth": 2
+  },
+  "extraIncome": [
+    {
+      "name": "Side job",
+      "amounts": [
+        {
+          "amount": 500,
+          "from": "2027-01-01"
+        }
+      ]
+    }
+  ],
+  "joint": {
+    "myPercent": 50,
+    "lines": [
+      {
+        "id": "rent",
+        "name": "Rent",
+        "amounts": [
+          {
+            "amount": 1000
+          }
+        ]
+      },
+      {
+        "id": "food",
+        "name": "Food",
+        "amounts": [
+          {
+            "amount": 400
+          }
+        ]
+      }
+    ]
+  },
+  "loans": [
+    {
+      "id": "loans",
+      "name": "Loan",
+      "amounts": [
+        {
+          "amount": 300,
+          "from": "2027-01-01"
+        }
+      ],
+      "autoDay": 1
+    }
+  ],
+  "spending": [
+    {
+      "id": "venmo",
+      "name": "Venmo card",
+      "amounts": [
+        {
+          "amount": 50,
+          "from": "2026-12-01"
+        }
+      ],
+      "weekly": true
+    },
+    {
+      "id": "gyms",
+      "name": "Bill A",
+      "amounts": [
+        {
+          "amount": 50,
+          "from": "2027-01-01"
+        }
+      ],
+      "autoDay": 1
+    },
+    {
+      "id": "subs",
+      "name": "Bill B",
+      "amounts": [
+        {
+          "amount": 50,
+          "from": "2027-01-01"
+        }
+      ],
+      "autoDay": 1
+    },
+    {
+      "id": "health",
+      "name": "Line C",
+      "amounts": [
+        {
+          "amount": 50,
+          "from": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "id": "car",
+      "name": "Line D",
+      "amounts": [
+        {
+          "amount": 50,
+          "from": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "name": "Line E",
+      "amounts": [
+        {
+          "amount": 50,
+          "from": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "name": "Other",
+      "amounts": [
+        {
+          "amount": 50,
+          "from": "2027-01-01"
+        }
+      ]
+    }
+  ],
+  "savings": [
+    {
+      "id": "savings",
+      "name": "Savings",
+      "amounts": [
+        {
+          "amount": 200,
+          "from": "2027-01-01"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "name": "Fun",
+      "line": "other"
+    },
+    {
+      "name": "Other",
+      "line": "other"
+    }
+  ],
+  "venmo": {
+    "line": "venmo",
+    "account": "Venmo card",
+    "quickCategories": [
+      "Fun",
+      "Other"
+    ]
+  },
+  "accounts": [
+    {
+      "name": "Venmo card"
+    },
+    {
+      "name": "Card A"
+    },
+    {
+      "name": "Joint checking",
+      "joint": true
+    }
+  ],
+  "paycheckPlan": [
+    {
+      "toJoint": 240,
+      "stayDCU": 100
+    }
+  ],
+  "checks": []
+}
