@@ -56,7 +56,19 @@ function renderImport() {
     <h1>Welcome</h1>
     <p>Choose your <b>my-budget.json</b> file to get started. It stays on this device.</p>
     <label class="button primary">Choose budget file<input type="file" id="budget" hidden></label>
-    <label class="button">Restore a backup<input type="file" id="backup" hidden></label>`;
+    <label class="button">Restore a backup<input type="file" id="backup" hidden></label>
+    <h2>Can’t pick the file?</h2>
+    <textarea id="text" rows="5" placeholder="Paste your budget text here" aria-label="Budget text" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+    <button id="paste">Use pasted text</button>`;
+  on('#paste', 'click', () => {
+    try {
+      state.budget = checkBudget(JSON.parse($('#text').value.trim()));
+    } catch (e) {
+      return alert(e instanceof SyntaxError ? 'That text is incomplete. Copy all of it and paste again.' : e.message);
+    }
+    save();
+    render();
+  });
   pickFile($('#budget'), (t) => { state.budget = checkBudget(JSON.parse(t)); save(); render(); });
   pickFile($('#backup'), (t) => { state = readBackup(t); save(); go('home'); });
 }

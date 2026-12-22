@@ -17,6 +17,7 @@ button:disabled { opacity:.3; }
 .add { font-size:22px; min-height:60px; }
 .danger { color:var(--over); }
 .link { border:0; background:none; color:var(--accent); font-size:15px; min-height:36px; padding:4px; }
+textarea { display:block; width:100%; padding:10px 12px; margin:8px 0; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); font:inherit; }
 input, select { display:block; width:100%; min-height:48px; padding:10px 12px; margin:8px 0; border:1px solid var(--line); border-radius:12px; background:var(--card); -webkit-appearance:none; appearance:none; }
 input[type=date] { text-align:left; }
 label { display:block; color:var(--muted); font-size:15px; }
