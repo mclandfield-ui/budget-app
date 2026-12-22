@@ -42,6 +42,13 @@ test('automatic bills count once their day arrives', () => {
   assert.equal(gyms('2027-01-01'), 5000);
 });
 
+test('the schedule lists dated bills, weekly Venmo money and two paydays', () => {
+  const s = B.monthSchedule(sample, '2027-04');
+  assert.equal(s.dated.filter((r) => r.name === 'Add to Venmo card').length, 4);
+  assert.equal(s.dated.filter((r) => r.name === 'Move to joint checking').length, 2);
+  assert.equal(B.dayIn('2027-02', 31), '2027-02-28');
+});
+
 test('third paychecks are extra, not part of the month result', () => {
   const april = B.monthPlan(sample, '2027-04');
   assert.equal(april.paydays.length, 3);

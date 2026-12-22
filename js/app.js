@@ -7,6 +7,7 @@ const tabs = document.getElementById('tabs');
 let state = load();
 let screen = 'home';
 let month = null;
+let monthTab = 'totals';
 let draft = null;
 
 function load() {
@@ -251,12 +252,23 @@ function renderMonth() {
   month ??= [B.todayISO().slice(0, 7), start].sort()[1];
   const p = B.monthPlan(state.budget, month);
   const line = (name, value, cls = '') => `<li class="row ${cls}"><span>${name}</span><span>${value}</span></li>`;
-  view.innerHTML = `
+  const nav = `
     <div class="monthnav">
       <button id="prev" aria-label="Previous month" ${month <= start ? 'disabled' : ''}>‹</button>
       <h1>${monthName(month)}</h1>
       <button id="next" aria-label="Next month">›</button>
     </div>
+    <div class="segment">
+      <button data-tab="totals" class="${monthTab === 'totals' ? 'active' : ''}">Totals</button>
+      <button data-tab="dates" class="${monthTab === 'dates' ? 'active' : ''}">Dates</button>
+    </div>`;
+  const wire = () => {
+    on('#prev', 'click', () => { month = B.addMonths(month, -1); render(); });
+    on('#next', 'click', () => { month = B.addMonths(month, 1); render(); });
+    on('[data-tab]', 'click', (e) => { monthTab = e.currentTarget.dataset.tab; render(); });
+  };
+  if (monthTab === 'dates') { view.innerHTML = nav + datesHTML(); wire(); wireDates(); return; }
+  view.innerHTML = nav + `
     <section class="hero ${p.left < 0 ? 'over' : ''}">
       <p class="label">${p.left < 0 ? 'Short on your main paycheck' : 'Left over from your main paycheck'}</p>
       <p class="big">${m(Math.abs(p.left))}</p>
@@ -277,8 +289,39 @@ function renderMonth() {
       ${p.extras.length ? line('<b>Left with extra</b>', `<b>${m(p.left + p.extraTotal)}</b>`) : ''}
     </ul>
     <p class="muted">Paydays: ${p.paydays.map((d) => fmtDate(d)).join(', ') || 'none yet'}</p>`;
-  on('#prev', 'click', () => { month = B.addMonths(month, -1); render(); });
-  on('#next', 'click', () => { month = B.addMonths(month, 1); render(); });
+  wire();
+}
+
+function datesHTML() {
+  const s = B.monthSchedule(state.budget, month);
+  const item = (r, when) => {
+    const body = `<span><b>${esc(r.name)}</b><small>${when}</small></span><span>${m(r.amount)}</span>`;
+    return `<li>${r.id ? `<button class="entry" data-bill="${esc(r.id)}">${body}</button>` : `<div class="entry">${body}</div>`}</li>`;
+  };
+  const day = (d) => fmtDate(d, { weekday: 'short', month: 'short', day: 'numeric' });
+  return `
+    <p class="muted small">Tap a bill to set the day it comes out.</p>
+    <h2>Your money, by date</h2>
+    <ul class="list">${s.dated.map((r) => item(r, day(r.date))).join('')}</ul>
+    ${s.anytime.length ? `<h2>No set date</h2><ul class="list">${s.anytime.map((r) => item(r, 'Budget for the month')).join('')}</ul>` : ''}
+    <h2>Joint bills</h2>
+    <p class="muted small">Paid from joint checking. These are the full amounts; your share is in the transfers above.</p>
+    <ul class="list">${s.joint.map((r) => item(r, r.date ? day(r.date) : 'No date set')).join('')}</ul>`;
+}
+
+function wireDates() {
+  on('[data-bill]', 'click', (e) => {
+    const b = state.budget;
+    const line = [...b.loans, ...b.spending, ...b.joint.lines].find((l) => l.id === e.currentTarget.dataset.bill);
+    const key = line.autoDay ? 'autoDay' : 'day';
+    const text = prompt(`What day of the month does ${line.name} come out? (1 to 31)`, line[key] ?? '');
+    if (text === null) return;
+    if (!text.trim() && key === 'day') delete line.day;
+    else if (/^\d{1,2}$/.test(text.trim()) && +text >= 1 && +text <= 31) line[key] = +text;
+    else return alert('Enter a day from 1 to 31.');
+    save();
+    render();
+  });
 }
 
 function download(name, text) {

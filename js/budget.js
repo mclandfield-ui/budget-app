@@ -69,6 +69,44 @@ export function monthPlan(budget, month) {
   return { month, takeHome, jointTotal, jointShare, loans, spendingRows, spending, savings, left, extras, extraTotal: sum(extras.map((e) => e.amount)), paydays };
 }
 
+// A bill set for the 31st comes out on the last day of shorter months.
+export function dayIn(month, day) {
+  const last = addDays(addMonths(month, 1) + '-01', -1);
+  const date = `${month}-${String(day).padStart(2, '0')}`;
+  return date > last ? last : date;
+}
+
+// What leaves my money in a month and when, plus the joint bills.
+export function monthSchedule(budget, month) {
+  const dated = [];
+  const anytime = [];
+  for (const line of [...budget.loans, ...budget.spending]) {
+    const amount = monthlyAmount(line, month);
+    if (!amount || line.id === budget.venmo.line) continue;
+    const day = line.autoDay ?? line.day;
+    if (day) dated.push({ date: dayIn(month, day), id: line.id, name: line.name, amount });
+    else anytime.push({ id: line.id, name: line.name, amount });
+  }
+  const venmo = budget.spending.find((l) => l.id === budget.venmo.line);
+  for (let d = weekStart(month + '-01'); d.slice(0, 7) <= month; d = addDays(d, 7)) {
+    const amount = d.slice(0, 7) === month ? amountOn(venmo.amounts, d) : 0;
+    if (amount) dated.push({ date: d, name: 'Add to Venmo card', amount });
+  }
+  // Third paychecks are extra, so only the budgeted ones carry transfers.
+  for (const date of paydaysIn(budget.paycheck, month).slice(0, budget.paycheck.budgetedPerMonth)) {
+    const plan = (budget.paycheckPlan ?? []).find((p) => (!p.from || p.from <= date) && (!p.to || date <= p.to));
+    if (!plan) continue;
+    dated.push({ date, name: 'Move to joint checking', amount: cents(plan.toJoint) });
+    dated.push({ date, name: 'Leave in DCU savings', amount: cents(plan.stayDCU) });
+  }
+  dated.sort((a, b) => a.date.localeCompare(b.date));
+  const joint = budget.joint.lines
+    .map((l) => ({ id: l.id, name: l.name, amount: monthlyAmount(l, month), date: l.day ? dayIn(month, l.day) : null }))
+    .filter((l) => l.amount)
+    .sort((a, b) => (a.date ?? '9').localeCompare(b.date ?? '9'));
+  return { dated, anytime, joint };
+}
+
 // Money that counts as my own spending: joint purchases and card payments never do.
 export const isPersonalSpend = (p) => p.type !== 'payment' && !p.joint;
 
@@ -84,7 +122,7 @@ export function categoryStatus(budget, purchases, month, today) {
   const rows = lines.map((line) => {
     const budgeted = monthlyAmount(line, month);
     const own = mine.filter((p) => lineFor(budget, p) === line.id);
-    const due = line.autoDay ? `${month}-${String(line.autoDay).padStart(2, '0')}` : null;
+    const due = line.autoDay ? dayIn(month, line.autoDay) : null;
     const auto = due && due <= today ? budgeted : 0;
     const spent = auto + sum(own.map((p) => p.cents));
     const byCategory = {};
