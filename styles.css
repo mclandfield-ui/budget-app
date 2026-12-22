@@ -8,6 +8,7 @@ h1 { font-size:26px; margin:4px 0 16px; } h2 { font-size:20px; margin:28px 0 10p
 p { margin:8px 0; } .muted, small { color:var(--muted); } .small { font-size:14px; }
 .label { color:var(--muted); font-size:15px; margin:12px 0 4px; }
 .hero { text-align:center; padding:8px 0 12px; }
+.load { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:8px 14px; text-align:center; } .load.due { border:2px solid var(--accent); }
 .big { font-size:64px; font-weight:700; margin:0; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
 .over .big, li.over .small, li.row.over { color:var(--over); }
 button, .button, input, select { font:inherit; color:inherit; }

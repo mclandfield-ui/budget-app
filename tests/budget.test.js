@@ -24,11 +24,16 @@ test('joint purchases and card payments add nothing to personal spending', () =>
   assert.equal(B.venmoStatus(sample, stateWith(list), '2027-01-05').left, 2000);
 });
 
-test('Venmo leftovers carry over and a load arrives each Sunday', () => {
+test('Venmo leftovers carry over, and money counts only once you add it', () => {
   const s = stateWith([buy({ cents: 500 })]);
-  assert.equal(B.venmoStatus(sample, s, '2027-01-09').left, 1500);
-  assert.equal(B.venmoStatus(sample, s, '2027-01-10').left, 6500);
-  assert.equal(B.venmoStatus(sample, s, '2027-01-17').left, 11500);
+  const at = (day) => B.venmoStatus(sample, s, day);
+  assert.equal(at('2027-01-09').toAdd, 3000); // first week: top up $20 to $50
+  assert.equal(at('2027-01-24').left, 1500);
+  assert.equal(at('2027-01-24').toAdd, 5000); // missed weeks don't pile up
+  s.loads = [{ week: '2027-01-24', cents: 5000 }];
+  assert.equal(at('2027-01-25').left, 6500);
+  assert.equal(at('2027-01-25').toAdd, 0);
+  assert.equal(at('2027-01-31').toAdd, 5000);
 });
 
 test('automatic bills count once their day arrives', () => {

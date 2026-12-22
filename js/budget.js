@@ -96,17 +96,21 @@ export function categoryStatus(budget, purchases, month, today) {
   return rows.sort((a, b) => b.over - a.over || !!a.autoDay - !!b.autoDay || fill(b) - fill(a));
 }
 
-// The Venmo card carries leftovers over: starting balance, plus a load each Sunday, minus spending.
+// The Venmo card carries leftovers over: starting balance, plus what you've added, minus spending.
 export function venmoStatus(budget, state, today) {
   const { startDate, startCents } = state.venmo;
   const line = budget.spending.find((l) => l.id === budget.venmo.line);
-  let loaded = 0;
-  for (let s = addDays(weekStart(startDate), 7); s <= today; s = addDays(s, 7)) loaded += amountOn(line.amounts, s);
+  const loads = state.loads ?? [];
+  const loaded = sum(loads.map((l) => l.cents));
   const onCard = state.purchases.filter(
     (p) => p.type !== 'payment' && p.account === budget.venmo.account && p.date >= startDate && p.date <= today);
   const fixes = sum(state.adjustments.filter((a) => a.date <= today).map((a) => a.cents));
   const sunday = weekStart(today);
   const spentThisWeek = sum(onCard.filter((p) => p.date >= sunday).map((p) => p.cents));
   const weekly = amountOn(line.amounts, today);
-  return { left: startCents + loaded + fixes - sum(onCard.map((p) => p.cents)), spentThisWeek, weekly, nextLoad: addDays(sunday, 7) };
+  // One week's money at a time, never a catch-up. In the first week, only top up what's missing.
+  const firstWeek = sunday === weekStart(startDate);
+  const added = loads.find((l) => l.week === sunday)?.cents ?? 0;
+  const toAdd = added ? 0 : Math.max(0, firstWeek ? weekly - startCents : weekly);
+  return { week: sunday, added, toAdd, left: startCents + loaded + fixes - sum(onCard.map((p) => p.cents)), spentThisWeek, weekly, nextLoad: addDays(sunday, 7) };
 }

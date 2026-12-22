@@ -100,10 +100,18 @@ function renderHome() {
     <section class="hero ${v.left < 0 ? 'over' : ''}">
       <p class="label">${v.left < 0 ? 'Over on your Venmo card' : 'Left on your Venmo card'}</p>
       <p class="big">${m(Math.abs(v.left))}</p>
-      <p class="muted">Spent ${m(v.spentThisWeek)} this week. ${m(v.weekly)} more on ${fmtDate(v.nextLoad, { weekday: 'long', month: 'short', day: 'numeric' })}.</p>
+      <p class="muted">Spent ${m(v.spentThisWeek)} this week.</p>
       <button class="link" id="fix">Card shows a different amount?</button>
     </section>
-    <button class="primary add" id="add">Add</button>
+    <section class="load ${v.toAdd ? 'due' : ''}">
+      ${v.toAdd ? `<p><b>Add ${m(v.toAdd)} to your Venmo card this week.</b></p>
+        <p class="small muted">Just this week’s money, not the whole month.</p>
+        <button id="loaded">I added ${m(v.toAdd)}</button>`
+      : `<p>${v.added ? `✓ You added ${m(v.added)} this week.` : 'Nothing to add this week.'}</p>
+        <p class="small muted">Next: add ${m(B.amountOn(state.budget.spending.find((l) => l.id === state.budget.venmo.line).amounts, v.nextLoad))} on ${fmtDate(v.nextLoad, { weekday: 'long', month: 'short', day: 'numeric' })}.</p>
+        ${v.added ? '<button class="link" id="undo">Undo</button>' : ''}`}
+    </section>
+    <button class="primary add" id="add">Add a purchase</button>
     <h2>${fmtDate(thisMonth + '-01', { month: 'long' })}</h2>
     ${thisMonth < state.budget.budgetStart ? `<p class="muted">Your monthly budget and automatic bills start in ${monthName(state.budget.budgetStart)}.</p>` : ''}
     <ul class="cards">${rows.map((r) => `
@@ -122,6 +130,8 @@ function renderHome() {
       </button></li>`).join('')}</ul>` : ''}`;
 
   on('#add', 'click', () => go('add'));
+  on('#loaded', 'click', () => { (state.loads ??= []).push({ week: v.week, cents: v.toAdd }); save(); render(); });
+  on('#undo', 'click', () => { state.loads = state.loads.filter((l) => l.week !== v.week); save(); render(); });
   on('.entry', 'click', (e) => { draft = { ...state.purchases.find((p) => p.id === e.currentTarget.dataset.id) }; go('add'); });
   on('#fix', 'click', () => {
     const text = prompt('What does your Venmo card show right now?');

@@ -7,6 +7,9 @@ A small personal budget web app for iPhone. It works offline and keeps your data
 2. Tap Share, then **Add to Home Screen**.
 3. Open it from the new icon and choose your `my-budget.json` file.
 
+## Each Sunday
+The home screen says how much to add to your Venmo card. Add it, then tap **I added**.
+
 ## Back up and restore
 Under **More**, tap **Save a backup** and keep the file somewhere safe. **Restore a backup** brings it back.
 

@@ -1,5 +1,5 @@
 // The saved data: checking a budget file, backups.
-export const emptyState = () => ({ budget: null, venmo: null, purchases: [], adjustments: [], merchants: {} });
+export const emptyState = () => ({ budget: null, venmo: null, purchases: [], adjustments: [], loads: [], merchants: {} });
 
 export function checkBudget(b) {
   const lines = (x) => Array.isArray(x) && x.every((l) => l.name && Array.isArray(l.amounts));
