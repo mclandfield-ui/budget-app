@@ -1,5 +1,5 @@
 import * as B from './budget.js';
-import { emptyState, checkBudget, makeBackup, readBackup, merchantKey } from './data.js';
+import { emptyState, checkBudget, makeBackup, readBackup, merchantKey, removeLine } from './data.js';
 
 const KEY = 'budget-app-v1';
 const view = document.getElementById('view');
@@ -344,7 +344,17 @@ function renderMore() {
     <label class="button">Restore a backup<input type="file" id="restore" hidden></label>
     <label class="button">Load a new budget file<input type="file" id="budget" hidden></label>
     <p class="muted">Loading a new budget file changes your amounts and keeps your purchases.</p>
+    <h2>Spending budget lines</h2>
+    <ul class="list">${state.budget.spending.filter((l) => l.id !== state.budget.venmo.line && l.id !== 'other').map((l) => `
+      <li class="row"><span>${esc(l.name)}</span><button class="link danger remove" data-id="${esc(l.id)}">Remove</button></li>`).join('')}</ul>
     <p class="muted">Still to come: paycheck plan, joint budget, cards, gifts, Sunday check-in, CSV export and Settings.</p>`;
+  on('.remove', 'click', (e) => {
+    const line = state.budget.spending.find((l) => l.id === e.currentTarget.dataset.id);
+    if (!confirm(`Remove ${line.name} from your budget?`)) return;
+    removeLine(state.budget, line.id);
+    save();
+    render();
+  });
   on('#save', 'click', () => download(`budget-backup-${B.todayISO()}.json`, makeBackup(state)));
   pickFile($('#restore'), (t) => {
     const restored = readBackup(t);

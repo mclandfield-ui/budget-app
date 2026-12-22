@@ -19,4 +19,10 @@ export function readBackup(text) {
   return data.state;
 }
 
+// Takes a spending line and its category out. Past purchases stay and count under Other.
+export function removeLine(budget, id) {
+  budget.spending = budget.spending.filter((l) => l.id !== id);
+  budget.categories = budget.categories.filter((c) => c.line !== id);
+}
+
 export const merchantKey = (merchant, joint) => `${joint ? 'j' : 'p'}:${merchant.trim().toLowerCase()}`;
