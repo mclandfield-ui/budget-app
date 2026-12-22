@@ -55,8 +55,8 @@ function renderImport() {
   view.innerHTML = `
     <h1>Welcome</h1>
     <p>Choose your <b>my-budget.json</b> file to get started. It stays on this device.</p>
-    <label class="button primary">Choose budget file<input type="file" id="budget" accept=".json,application/json" hidden></label>
-    <label class="button">Restore a backup<input type="file" id="backup" accept=".json,application/json" hidden></label>`;
+    <label class="button primary">Choose budget file<input type="file" id="budget" hidden></label>
+    <label class="button">Restore a backup<input type="file" id="backup" hidden></label>`;
   pickFile($('#budget'), (t) => { state.budget = checkBudget(JSON.parse(t)); save(); render(); });
   pickFile($('#backup'), (t) => { state = readBackup(t); save(); go('home'); });
 }
@@ -276,8 +276,8 @@ function renderMore() {
   view.innerHTML = `
     <h1>More</h1>
     <button id="save">Save a backup</button>
-    <label class="button">Restore a backup<input type="file" id="restore" accept=".json,application/json" hidden></label>
-    <label class="button">Load a new budget file<input type="file" id="budget" accept=".json,application/json" hidden></label>
+    <label class="button">Restore a backup<input type="file" id="restore" hidden></label>
+    <label class="button">Load a new budget file<input type="file" id="budget" hidden></label>
     <p class="muted">Loading a new budget file changes your amounts and keeps your purchases.</p>
     <p class="muted">Still to come: paycheck plan, joint budget, cards, gifts, Sunday check-in, CSV export and Settings.</p>`;
   on('#save', 'click', () => download(`budget-backup-${B.todayISO()}.json`, makeBackup(state)));
